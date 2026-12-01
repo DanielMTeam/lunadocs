@@ -1,0 +1,102 @@
+---
+title: notifications
+description: The user's notifications.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/me/notifications/`
+
+Inbox straight from the bearer token — no separate LunaSpire token as in V2.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `page` | `integer` | Нет | Page number starting at `1` (default `1`) |
+| `limit` | `integer` | Нет | Page size (default `20`, maximum `100`) |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/me/notifications/?page=1&limit=20' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    params = {
+        'page': 1,
+        'limit': 20,
+    }
+    
+    response = requests.get('https://api.lunastore.app/v3/me/notifications/', params=params)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Pagination here is page-based rather than `limit`/`offset`: `next` and `previous` already carry `page` and `limit`. A notification without `read_at` is unread, and `unread_count` covers all pages.
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 68,
+      "title": "Твоё приложение опубликовано",
+      "content": "Luna теперь доступна в каталоге.",
+      "type": "success",
+      "created_at": "2026-01-15T12:00:00Z",
+      "read_at": null
+    }
+  ],
+  "unread_count": 1
+}
+```
+
+<Aside type="caution" title="Limits and outages">
+`429` means the LunaSpire limit tripped; wait for `Retry-After`. `503` with `code: "notifications_unavailable"` means the service is temporarily down — retry later.
+</Aside>

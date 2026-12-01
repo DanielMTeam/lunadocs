@@ -5,6 +5,8 @@ description: Поиск приложений через Meilisearch с паги�
 
 import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
 
+import shared from '../../../../i18n/shared/ru.json';
+
 <style>{`
     h1#_top {
         display: none !important;
@@ -36,9 +38,9 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
 
 ---
 
-### <Icon name="open-book" color="var(--sl-color-accent)" /> Параметры запроса (Query)
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
 
-| Параметр | Тип | Обязательно | Описание |
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
 | :--- | :--- | :--- | :--- |
 | `query` | `string` | **Да** | Текстовый запрос ^_^ |
 | `category` | `integer` | Нет | ID категории для фильтрации |
@@ -49,7 +51,7 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
 
 ---
 
-### <Icon name="rocket" color="var(--sl-color-accent)" /> Пример использования
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
 
 <Tabs>
   <TabItem label="cURL" icon="terminal">
@@ -79,7 +81,7 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
 
 ---
 
-### <Icon name="comment-alt" color="var(--sl-color-accent)" /> Формат ответа
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
 
 При успешном запросе возвращается пагинированный список приложений:
 

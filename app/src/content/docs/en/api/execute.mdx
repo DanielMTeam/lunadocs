@@ -1,0 +1,191 @@
+---
+title: execute
+description: Batch request method. Lets you call several API methods in a single HTTP request.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="POST" variant="success" size="medium" /> `/method/v2/execute/`
+
+This method lets you run a batch of different API calls in one network request, cutting down on latency.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestBodyParams}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `code` | `array` | **Yes** | Array of objects describing the requests |
+
+#### Request object structure inside `code`
+
+| {shared.field} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `method` | `string` | **Yes** | Method name, e.g. `user.retrieve` or `marketplace.search` |
+| `params` | `object` | No | Parameters to pass to the method |
+
+#### Available `method` values
+
+| Method name | Description | When to use? |
+| :--- | :--- | :--- |
+| `user.list` | Get a list of all users | For admin panels or lists |
+| `user.retrieve` | Get info about one user (`pk`) | User profile |
+| `user.search` | Search users (`query`) | User search bar |
+| `marketplace.list` | List all apps in the store | Home page or feed |
+| `marketplace.retrieve` | Details of one app (`pk`) | App page |
+| `marketplace.search` | Search apps via Meilisearch (`query`, optional `category` / `author` / `is_free`) | Search bar |
+| `category.list` | List all categories | Sidebar or filters |
+| `category.retrieve` | Category details (`pk`) | Category page heading |
+| `category.apps` | Apps inside a specific category (`pk`) | Browsing a section (e.g. "Games") |
+| `distribution.list` | List of all builds/distributions | Technical stats |
+| `distribution.retrieve` | Details of one build (`pk`) | Before downloading |
+| `distribution.by_app` | Builds for a specific app (`app_id`) | "Versions" tab on the app page |
+| `collection.list` | List of public collections | Collection catalog |
+| `collection.retrieve` | Collection details (`pk`) | Collection page |
+| `collection.apps` | Apps in a collection (`pk`) | Collection contents |
+| `collection.by_user` | User's collections (`user_id`) | Profile |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.requestExamples}
+
+Popular `execute` scenarios:
+
+#### 1. Building the store home page
+You can fetch the category list and several apps for the showcase in one request.
+
+```json
+{
+  "code": [
+    {"method": "category.list", "params": {"limit": 10}},
+    {"method": "marketplace.list", "params": {"limit": 20, "offset": 0}}
+  ]
+}
+```
+
+#### 2. Loading an app page
+When a user opens an app page, you can fetch app info and available builds (distributions) in one request.
+
+```json
+{
+  "code": [
+    {"method": "marketplace.retrieve", "params": {"pk": 42}},
+    {"method": "distribution.by_app", "params": {"app_id": 42}}
+  ]
+}
+```
+
+#### 3. Search with pagination
+Search apps for "mario" with an offset (for the second page of results). You can add filters like `is_free` or `category`.
+
+```json
+{
+  "code": [
+    {"method": "marketplace.search", "params": {"query": "mario", "limit": 10, "offset": 10, "is_free": "true"}}
+  ]
+}
+```
+
+#### 4. Collection page
+One request — the collection card and its apps.
+
+```json
+{
+  "code": [
+    {"method": "collection.retrieve", "params": {"pk": 37}},
+    {"method": "collection.apps", "params": {"pk": 37, "limit": 20}}
+  ]
+}
+```
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'POST' \
+      'https://api.lunastore.app/method/v2/execute/' \
+      -H 'accept: application/json' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "code": [
+          {"method": "marketplace.retrieve", "params": {"pk": 42}},
+          {"method": "distribution.by_app", "params": {"app_id": 42}}
+        ]
+      }'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    payload = {
+        "code": [
+            {"method": "marketplace.retrieve", "params": {"pk": 42}},
+            {"method": "distribution.by_app", "params": {"app_id": 42}}
+        ]
+    }
+
+    response = requests.post('https://api.lunastore.app/method/v2/execute/', json=payload)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Returns an array of result objects for each called method, in the same order they were passed:
+
+```json 
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "is_active": true,
+    "avatar_url": "/staticfiles/img/noavatar_64.jpg",
+    "type": "Admin"
+  },
+  {
+    "count": 1,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "id": 3,
+        "title": "New Test App",
+        "description": "wow",
+        "price": 0,
+        "screenshot_urls": [],
+        "is_demo": false
+      }
+    ]
+  }
+]
+```

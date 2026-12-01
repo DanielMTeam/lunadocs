@@ -1,0 +1,93 @@
+---
+title: download
+description: Redirect to the build file.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/distributions/{id}/download/`
+
+Answers `302` to the file — either CDN or local storage, depending on instance settings. Send the bearer token for a private build.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsPath}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `id` | `integer` | **Да** | Build ID |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/distributions/{id}/download/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    response = requests.get('https://api.lunastore.app/v3/distributions/{id}/download/')
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="caution" title="Do not forward the token">
+The `Authorization` header is only needed for this endpoint. Follow the redirect without it, or the token leaks to the file host.
+</Aside>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+The response body is a redirect, not JSON: `302` with `Location` pointing at the file. Caching is off (`Cache-Control: no-store`), so a repeat request fetches the link again. No file means `404`.
+
+```json
+{
+  "id": 17,
+  "app": 403,
+  "version": "1.2",
+  "download_url": "https://api.lunastore.app/v3/distributions/17/download/",
+  "has_download": true,
+  "published": "2026-01-15T12:00:00Z",
+  "lunabox_manifest": null,
+  "platform": {"id": 3, "code": "mobile", "name": "Windows 10 Mobile"},
+  "platforms": [
+    {"id": 3, "code": "mobile", "name": "Windows 10 Mobile"}
+  ]
+}
+```

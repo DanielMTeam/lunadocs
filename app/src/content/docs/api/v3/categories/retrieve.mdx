@@ -1,0 +1,83 @@
+---
+title: retrieve
+description: Одна категория по ID.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/ru.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/categories/{id}/`
+
+Детали категории: имя, описание, иконка и баннер.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsPath}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `id` | `integer` | **Да** | ID категории |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/categories/{id}/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    response = requests.get('https://api.lunastore.app/v3/categories/{id}/')
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Иконка приходит готовой ссылкой на PNG. Набор известных иконок фиксирован в бэкенде, поэтому у самодельной категории `icon_url` будет `null`.
+
+```json
+{
+  "id": 9,
+  "name": "Инструменты",
+  "description": "Лучшие инструменты",
+  "icon_url": "https://lunastore.app/staticfiles/img/category-icons/util.png",
+  "banner_url": "https://lunastore.app/staticfiles/img/categorybanner/games.png"
+}
+```

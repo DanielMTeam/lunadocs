@@ -1,0 +1,91 @@
+---
+title: list
+description: Список всех категорий инстанса.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/ru.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/categories/`
+
+Все категории приложений. Отсортированы по имени.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `limit` | `integer` | Нет | Размер страницы (по умолчанию `20`, максимум `100`) |
+| `offset` | `integer` | Нет | Сдвиг выдачи |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/categories/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    response = requests.get('https://api.lunastore.app/v3/categories/')
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Поле `icon` из V2 в V3 убрано: вместо CSS-класса спрайта приходит абсолютный `icon_url`, а если PNG для иконки не замаплен — `null`. `banner_url` — URL баннера или `null`.
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 9,
+      "name": "Инструменты",
+      "description": "Лучшие инструменты",
+      "icon_url": "https://lunastore.app/staticfiles/img/category-icons/util.png",
+      "banner_url": "https://lunastore.app/staticfiles/img/categorybanner/games.png"
+    }
+  ]
+}
+```

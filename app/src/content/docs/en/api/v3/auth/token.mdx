@@ -1,0 +1,92 @@
+---
+title: token
+description: Obtain a JWT token pair.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="POST" variant="success" size="medium" /> `/v3/auth/token/`
+
+Username and password login. Returns `access` (24 hours) and `refresh` (7 days).
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestBodyParams}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `username` | `string` | **Да** | Username |
+| `password` | `string` | **Да** | Password |
+| `totp_code` | `string` | Нет | 2FA code when the account has it enabled |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'POST' \
+      'https://api.lunastore.app/v3/auth/token/' \
+      -H 'accept: application/json' \
+      -H 'Content-Type: application/json' \
+      -d '{
+    "username": "your_login",
+    "password": "your_password"
+  }'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    payload = {
+    "username": "your_login",
+    "password": "your_password"
+  }
+    
+    response = requests.post('https://api.lunastore.app/v3/auth/token/', json=payload)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+The response is never cached. If the account uses 2FA, the first request returns `401` with `code: "luna_4000"`, and a wrong code gives `401` with `luna_4001`. Repeat the request with `totp_code`.
+
+```json
+{
+  "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```

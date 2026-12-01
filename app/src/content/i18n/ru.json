@@ -1,0 +1,12 @@
+{
+  "search.label": "Поиск",
+  "search.shortcutLabel": "Нажмите / для поиска",
+  "search.cancelLabel": "Отмена",
+  "themeSelect.accessibleLabel": "Выбрать тему",
+  "menuButton.accessibleLabel": "Меню",
+  "sidebarNav.accessibleLabel": "Основная",
+  "tableOfContents.onThisPage": "На этой странице",
+  "page.editLink": "Редактировать страницу",
+  "page.lastUpdated": "Обновлено:",
+  "languageSelect.accessibleLabel": "Выбрать язык"
+}

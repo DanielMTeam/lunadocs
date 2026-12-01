@@ -1,0 +1,145 @@
+---
+title: batch
+description: Batch execution of catalog read operations.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="POST" variant="success" size="medium" /> `/v3/batch/`
+
+Several reads in one HTTP request. Operations are addressed by their OpenAPI `operationId`, and the response is an array with an HTTP status per item. Unlike V2 `execute`, one failing item does not break the rest and comes back as problem+json.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestBodyParams}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `requests` | `array` | **Да** | 1 to 25 operations |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'POST' \
+      'https://api.lunastore.app/v3/batch/' \
+      -H 'accept: application/json' \
+      -H 'Content-Type: application/json' \
+      -d '{
+    "requests": [
+      {"id": "app", "operation": "v3_apps_retrieve", "params": {"pk": 403}},
+      {"id": "builds", "operation": "v3_apps_distributions_list", "params": {"pk": 403}}
+    ]
+  }'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    payload = {
+    "requests": [
+      {"id": "app", "operation": "v3_apps_retrieve", "params": {"pk": 403}},
+      {"id": "builds", "operation": "v3_apps_distributions_list", "params": {"pk": 403}}
+    ]
+  }
+    
+    response = requests.post('https://api.lunastore.app/v3/batch/', json=payload)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+#### Shape of a `requests` item
+
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | `string` | **Yes** | Any identifier, unique within the batch (up to 64 chars) |
+| `operation` | `string` | **Yes** | `operationId` of an OpenAPI operation |
+| `params` | `object` | No | Up to 16 scalar params: strings, integers, booleans |
+
+#### Available operations
+
+| `operation` | What it does |
+| :--- | :--- |
+| `v3_apps_list` | App list (optionally with `q`) |
+| `v3_apps_retrieve` | App card (`pk`) |
+| `v3_apps_distributions_list` | App builds (`pk`) |
+| `v3_categories_list` / `v3_categories_retrieve` | Categories |
+| `v3_categories_apps_list` | Apps in a category (`pk`) |
+| `v3_collections_list` / `v3_collections_retrieve` | Collections |
+| `v3_collections_apps_list` | Apps in a collection (`pk`) |
+| `v3_distributions_list` / `v3_distributions_retrieve` | Builds |
+| `v3_platforms_list` / `v3_platforms_retrieve` | Platforms |
+| `v3_users_list` | Users (optionally with `q`) |
+| `v3_users_retrieve` | Profile (`pk`) |
+| `v3_search_suggestions_retrieve` | Search suggestions (`q`) |
+
+Account, tokens, downloads, and any writes are not part of batch — they have direct routes.
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+The outer HTTP status is `200` even when some items fail: inspect each result's `status`. `body` is either the operation's normal response or a problem+json object.
+
+```json
+{
+  "results": [
+    {
+      "id": "app",
+      "status": 200,
+      "body": {"id": 403, "title": "Luna"}
+    },
+    {
+      "id": "builds",
+      "status": 200,
+      "body": {
+        "count": 1,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": 17,
+            "download_url": "https://api.lunastore.app/v3/distributions/17/download/"
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+<Aside type="caution" title="Limits">
+Body up to 64 KiB (`413`, `batch_too_large`). Up to 25 operations, of which at most two distinct searches (`400`, `batch_search_limit`). The whole batch has a time budget: operations that miss it return `503` with `code: "batch_timeout"`. Every operation counts toward the request limit.
+</Aside>

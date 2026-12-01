@@ -1,0 +1,17 @@
+{
+  "requestParams": "Request parameters",
+  "requestParamsQuery": "Request parameters (Query)",
+  "requestParamsPath": "Request parameters (Path)",
+  "requestBodyParams": "Request body parameters (JSON Body)",
+  "usageExample": "Usage example",
+  "requestExamples": "Request examples",
+  "responseFormat": "Response format",
+  "param": "Parameter",
+  "type": "Type",
+  "required": "Required",
+  "description": "Description",
+  "where": "In",
+  "field": "Field",
+  "yes": "Yes",
+  "no": "No"
+}

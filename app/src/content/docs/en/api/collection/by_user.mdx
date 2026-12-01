@@ -1,0 +1,112 @@
+---
+title: by_user
+description: Public collections owned by a specific user.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/method/v2/collection/by_user/`
+
+Public collections owned by the given user. Handy for a “Collections” tab on a profile.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `user_id` | `integer` | **Yes** | Collection owner ID |
+| `limit` | `integer` | No | Result limit (V2 pagination) |
+| `offset` | `integer` | No | Result offset (V2 pagination) |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/method/v2/collection/by_user/?user_id=1' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    response = requests.get(
+        'https://api.lunastore.app/method/v2/collection/by_user/',
+        params={'user_id': 1},
+    )
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Returns a paginated list of collections:
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 1,
+      "title": "Liked programs",
+      "description": "Use \"Add to collection\" on app pages to save them for quick access",
+      "owner": {
+        "id": 1,
+        "username": "myslivets",
+        "telegram": "daneo03",
+        "discord": null,
+        "description": "Hello, world!",
+        "website": "https://myslivets.com/",
+        "openvk": "dm",
+        "avatar_url": "//spire.lunastore.app/public/4c/d9/4cd9a4db8116107831b90c3b152b92adbaed2663b8dfa8b704bd93b694cebea8.jfif"
+      },
+      "is_system": true,
+      "is_public": true,
+      "created_at": "2026-08-05T11:04:56.810259Z",
+      "updated_at": "2026-08-23T19:18:27.695419Z",
+      "items_count": 21,
+      "mosaic_icons": [
+        "//spire.lunastore.app/public/b4/95/b4952d11a67a110406e994ea2fadee7a3002ef9da806c2bb514e0bb2cbe4cff0.png",
+        "//spire.lunastore.app/public/3f/52/3f524594fc349effc4e2c0dd3601687cc85caf89adcaba0f37c4d8986680f9a7.png"
+      ]
+    }
+  ]
+}
+```

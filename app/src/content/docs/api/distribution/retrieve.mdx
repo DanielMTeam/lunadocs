@@ -5,6 +5,8 @@ description: Детали одной сборки (дистрибутива) п�
 
 import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
 
+import shared from '../../../../i18n/shared/ru.json';
+
 <style>{`
     h1#_top {
         display: none !important;
@@ -36,15 +38,15 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
 
 ---
 
-### <Icon name="open-book" color="var(--sl-color-accent)" /> Параметры запроса (Path)
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsPath}
 
-| Параметр | Тип | Обязательно | Описание |
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
 | :--- | :--- | :--- | :--- |
 | `id` | `integer` | **Да** | ID дистрибутива |
 
 ---
 
-### <Icon name="rocket" color="var(--sl-color-accent)" /> Пример использования
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
 
 <Tabs>
   <TabItem label="cURL" icon="terminal">
@@ -66,7 +68,7 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
 
 ---
 
-### <Icon name="comment-alt" color="var(--sl-color-accent)" /> Формат ответа
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
 
 ```json
 {

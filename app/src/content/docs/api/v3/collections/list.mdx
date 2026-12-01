@@ -1,0 +1,101 @@
+---
+title: list
+description: Публичные подборки приложений.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/ru.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/collections/`
+
+Подборки приложений: публичные видны всем, приватные — только владельцу. С `user_id` можно получить подборки конкретного пользователя.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `user_id` | `integer` | Нет | ID владельца подборки |
+| `limit` | `integer` | Нет | Размер страницы (по умолчанию `20`, максимум `100`) |
+| `offset` | `integer` | Нет | Сдвиг выдачи |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/collections/?user_id=1' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    params = {
+        'user_id': 1,
+    }
+    
+    response = requests.get('https://api.lunastore.app/v3/collections/', params=params)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+`items_count` считает только публичные приложения. `mosaic_icons` — до четырёх иконок для превью, свежие сверху.
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 37,
+      "title": "Классика для XP",
+      "description": "Подборка тем и утилит",
+      "owner": {"id": 1, "username": "myslivets", "avatar_url": "https://spire.lunastore.app/public/4c/d9/4cd9a4db.png"},
+      "is_system": false,
+      "is_public": true,
+      "created_at": "2026-01-10T09:00:00Z",
+      "updated_at": "2026-01-15T12:00:00Z",
+      "items_count": 12,
+      "mosaic_icons": ["https://spire.lunastore.app/public/64/f3/64f33493ebf4.png"]
+    }
+  ]
+}
+```

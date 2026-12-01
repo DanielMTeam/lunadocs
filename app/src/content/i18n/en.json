@@ -1,0 +1,12 @@
+{
+  "search.label": "Search",
+  "search.shortcutLabel": "Press / to search",
+  "search.cancelLabel": "Cancel",
+  "themeSelect.accessibleLabel": "Select theme",
+  "menuButton.accessibleLabel": "Menu",
+  "sidebarNav.accessibleLabel": "Main",
+  "tableOfContents.onThisPage": "On this page",
+  "page.editLink": "Edit page",
+  "page.lastUpdated": "Last updated:",
+  "languageSelect.accessibleLabel": "Select language"
+}

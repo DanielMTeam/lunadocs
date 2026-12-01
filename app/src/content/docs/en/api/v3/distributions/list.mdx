@@ -1,0 +1,95 @@
+---
+title: list
+description: Every build in the instance.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/distributions/`
+
+The full build list — mostly for stats and debugging rather than UI. For an app page use `/v3/apps/{id}/distributions/`.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `limit` | `integer` | Нет | Page size (default `20`, maximum `100`) |
+| `offset` | `integer` | Нет | Offset |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/distributions/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    response = requests.get('https://api.lunastore.app/v3/distributions/')
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+V2's `link` and `url` are replaced by a single `download_url` in V3. The list is sorted by app, then by publication date.
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 17,
+      "app": 403,
+      "version": "1.2",
+      "download_url": "https://api.lunastore.app/v3/distributions/17/download/",
+      "has_download": true,
+      "published": "2026-01-15T12:00:00Z",
+      "lunabox_manifest": null,
+      "platform": {"id": 3, "code": "mobile", "name": "Windows 10 Mobile"},
+      "platforms": [{"id": 3, "code": "mobile", "name": "Windows 10 Mobile"}]
+    }
+  ]
+}
+```

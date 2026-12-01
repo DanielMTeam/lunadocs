@@ -1,0 +1,93 @@
+---
+title: download
+description: Редирект на файл сборки.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/ru.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/distributions/{id}/download/`
+
+Отвечает `302` на файл — либо на CDN, либо на локальное хранилище, в зависимости от настроек инстанса. Для приватной сборки передайте bearer-токен.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsPath}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `id` | `integer` | **Да** | ID сборки |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/distributions/{id}/download/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    response = requests.get('https://api.lunastore.app/v3/distributions/{id}/download/')
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="caution" title="Не пересылайте токен">
+Заголовок `Authorization` нужен только этому эндпоинту. Следуйте редиректу уже без него, иначе токен уйдёт на файловый хост.
+</Aside>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Тело ответа — не JSON, а редирект: `302` с `Location` на файл. Кэширование отключено (`Cache-Control: no-store`), поэтому повторный запрос снова сходит за ссылкой. Если файла нет — `404`.
+
+```json
+{
+  "id": 17,
+  "app": 403,
+  "version": "1.2",
+  "download_url": "https://api.lunastore.app/v3/distributions/17/download/",
+  "has_download": true,
+  "published": "2026-01-15T12:00:00Z",
+  "lunabox_manifest": null,
+  "platform": {"id": 3, "code": "mobile", "name": "Windows 10 Mobile"},
+  "platforms": [
+    {"id": 3, "code": "mobile", "name": "Windows 10 Mobile"}
+  ]
+}
+```

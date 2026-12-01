@@ -1,0 +1,95 @@
+---
+title: list
+description: Global list of all distributions on the instance.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/method/v2/distribution/`
+
+List of all builds. For an app page [`by_app`](/en/api/distribution/by_app/) is usually enough.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `limit` | `integer` | No | Result limit (V2 pagination) |
+| `offset` | `integer` | No | Result offset (V2 pagination) |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/method/v2/distribution/?limit=1' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    response = requests.get(
+        'https://api.lunastore.app/method/v2/distribution/',
+        params={'limit': 1},
+    )
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+```json
+{
+  "count": 812,
+  "next": "http://api.lunastore.app/method/v2/distribution/?limit=1&offset=1",
+  "previous": null,
+  "results": [
+    {
+      "id": 4783,
+      "app": 415,
+      "version": "4.0",
+      "link": "/get_dist_file/4783/",
+      "url": null,
+      "has_download": true,
+      "published": "2026-08-05T21:26:41.931255Z",
+      "release_description": null
+    }
+  ]
+}
+```

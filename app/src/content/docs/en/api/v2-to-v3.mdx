@@ -1,0 +1,99 @@
+---
+title: Migrating from V2
+description: What changed between V2 and V3 at the request and response level.
+---
+
+import { Aside, Tabs, TabItem, Icon } from '@astrojs/starlight/components';
+
+V2 keeps working under `/method/v2/` and `/v2/`, so the migration can be gradual. Below is what actually changed in the contract.
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> Requests
+
+| V2 | V3 |
+| :--- | :--- |
+| `GET /method/v2/marketplace/search/?query=cleaner&limit=1` | `GET /v3/apps/?q=cleaner&limit=1` |
+| `GET /method/v2/user/search/?query=publisher` | `GET /v3/users/?q=publisher` |
+| `GET /method/v2/search/suggest/?query=clean` | `GET /v3/search/suggestions/?q=clean` |
+| `GET /method/v2/distribution/by_app/?app_id=42` | `GET /v3/apps/42/distributions/` |
+| `POST /method/v2/execute/` | `POST /v3/batch/` |
+| `GET /method/v2/user/getNotificationToken/` | `GET /v3/me/notifications/` |
+| `GET /method/v2/service/heartbeat/` | `GET /v3/health/` |
+
+---
+
+### <Icon name="warning" color="var(--sl-color-accent)" /> Response fields
+
+- **The category `icon` field is gone.** What remains is an absolute `icon_url`, or `null` when no PNG is mapped.
+- **A build's `link` and `url` are replaced by a single `download_url`.** It points at `/v3/distributions/{id}/download/` and answers `302`.
+- **The app card gained `platforms` and `categories`.** A platform inside it now carries `id`, not just `code` and `name`.
+- **Media links are absolute.** Protocol-relative `//spire.lunastore.app/...` never appears in V3.
+- **The app web page `url` field is not returned in V3** — build the link yourself from `id`.
+
+---
+
+### <Icon name="error" color="var(--sl-color-accent)" /> Errors
+
+V2 answers `{"error": "..."}` or `{"detail": "..."}` with numeric codes. V3 answers `application/problem+json` with a string `code`.
+
+<Tabs>
+  <TabItem label="V2">
+    ```json
+    {"error": "Query parameter is required"}
+    ```
+  </TabItem>
+  <TabItem label="V3">
+    ```json
+    {
+      "type": "about:blank",
+      "title": "Bad Request",
+      "status": 400,
+      "detail": "Bad Request",
+      "code": "validation_error",
+      "errors": [{"path": "limit", "code": "max_value", "message": "Ensure this value is less than or equal to 100."}]
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+Branch on `code`, and use `errors[].path` to highlight the exact field.
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> Batch instead of execute
+
+<Tabs>
+  <TabItem label="V2: execute">
+    ```json
+    {
+      "code": [
+        {"method": "marketplace.retrieve", "params": {"pk": 42}},
+        {"method": "distribution.by_app", "params": {"app_id": 42}}
+      ]
+    }
+    ```
+  </TabItem>
+  <TabItem label="V3: batch">
+    ```json
+    {
+      "requests": [
+        {"id": "app", "operation": "v3_apps_retrieve", "params": {"pk": 42}},
+        {"id": "builds", "operation": "v3_apps_distributions_list", "params": {"pk": 42}}
+      ]
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+V2 answers with a positional `responses` array, and an unknown method becomes `error_code: 4005` inside the item. V3 returns `results`, where every item carries its own `id`, HTTP `status`, and `body`; one failing item does not break the rest. Full details on the [batch](/en/api/v3/batch/) page.
+
+---
+
+### <Icon name="lock" color="var(--sl-color-accent)" /> Tokens and notifications
+
+Login and refresh return `{"access": "...", "refresh": "..."}` in both versions. In V3, though, sessions live on the server, so `/v3/auth/token/revoke/` really kills the `access` issued alongside the revoked `refresh` — not just blacklisting the refresh token.
+
+Notifications no longer need a separate LunaSpire token: `GET /v3/me/notifications/` accepts a normal LunaStore bearer token and returns the inbox with `unread_count`.
+
+<Aside type="tip" title="What stays on V2">
+Upload tokens (`/v2/user/getPublicUploadToken/`, `/v2/user/getPrivateUploadToken/`) and the `/v2/service/` methods did not move to V3. Keep using them as before.
+</Aside>

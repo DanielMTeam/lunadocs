@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.tolgee.io/cli-schema.json",
+  "projectId": 0,
+  "format": "JSON_TOLGEE",
+  "push": {
+    "filesTemplate": "./src/i18n/{namespace}/{languageTag}.json"
+  },
+  "pull": {
+    "path": "./src/i18n",
+    "fileStructureTemplate": "{namespace}/{languageTag}.{extension}"
+  }
+}

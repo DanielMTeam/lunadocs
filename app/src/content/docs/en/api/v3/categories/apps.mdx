@@ -1,0 +1,106 @@
+---
+title: apps
+description: Applications inside a category.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/categories/{id}/apps/`
+
+Apps of the chosen category, optionally narrowed to one platform — handy for sections like “Games for Windows Mobile”.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsPath}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `id` | `integer` | **Да** | Category ID |
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `platform` | `string` | Нет | Platform code from `/v3/platforms/` |
+| `limit` | `integer` | Нет | Page size (default `20`, maximum `100`) |
+| `offset` | `integer` | Нет | Offset |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/categories/{id}/apps/?platform=mobile' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    params = {
+        'platform': 'mobile',
+    }
+    
+    response = requests.get('https://api.lunastore.app/v3/categories/{id}/apps/', params=params)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Item shape matches `/v3/apps/`, so one parser serves both the catalog and a category. Full field list on [apps/list](/en/api/v3/apps/list/).
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 403,
+      "title": "Luna",
+      "version": "1.2",
+      "icon_url": "https://spire.lunastore.app/public/64/f3/64f33493ebf4.png",
+      "user": {"id": 1, "username": "myslivets", "avatar_url": "https://spire.lunastore.app/public/4c/d9/4cd9a4db.png"},
+      "platforms": [{"id": 3, "code": "mobile", "name": "Windows 10 Mobile"}],
+      "categories": [{"id": 9, "name": "Инструменты", "icon_url": "https://lunastore.app/staticfiles/img/category-icons/util.png", "banner_url": null}]
+    }
+  ]
+}
+```

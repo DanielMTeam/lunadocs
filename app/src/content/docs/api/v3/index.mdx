@@ -1,0 +1,172 @@
+---
+title: Введение в API V3
+description: Основная информация по работе с LunaStore API V3.
+---
+
+import { Aside, Steps, Tabs, TabItem, Badge, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../i18n/shared/ru.json';
+
+V3 — текущая версия API LunaStore. Она живёт по пути `/v3/` и приходит на смену V2: другой формат ошибок, batch вместо `execute`, уведомления прямо по bearer-токену. V2 (`/method/v2/` и `/v2/`) продолжает работать без изменений, а V1 RPC (`/method/...`) с декабря 2026 года удалён.
+
+### <Icon name="setting" color="var(--sl-color-accent)" /> Общая информация
+
+- **Формат данных:** JSON (`application/json`)
+- **Базовый порт (Docker):** `7088`
+- **Кодировка:** UTF-8
+- **Пагинация:** `LimitOffsetPagination`. Передавайте `limit` (по умолчанию `20`, максимум `100`) и `offset`. В ответе всегда `count`, `next`, `previous`, `results`.
+- **Поиск:** Meilisearch с фолбэком на базу. Параметр запроса — `q`, он опционален: `/v3/apps/` без `q` отдаёт обычный каталог.
+- **Ссылки:** `icon_url`, `banner_url`, `screenshot_urls`, `avatar_url` и `next`/`previous` — абсолютные URL. Относительных путей вроде `//spire.lunastore.app/...` в V3 нет.
+- **Справочник:** интерактивная документация — `/docs/v3/`, OpenAPI-схема — `/schema/v3/`.
+
+---
+
+### <Icon name="error" color="var(--sl-color-accent)" /> Система ошибок
+
+Ошибки V3 — это [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/problem+json`. Числовых кодов V2 здесь нет: вместо них строковый `code`, по которому и стоит ветвиться.
+
+```json
+{
+  "type": "about:blank",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Bad Request",
+  "code": "validation_error"
+}
+```
+
+| `code` | HTTP | Когда приходит |
+| :--- | :--- | :--- |
+| `validation_error` | `400` | Неверные параметры. Дополнительно приходит массив `errors` |
+| `invalid_id` | `400` | В batch вместо `pk` пришло не положительное число |
+| `unknown_operation` | `400` | Операция недоступна в batch |
+| `batch_search_limit` | `400` | В batch больше двух различных поисковых запросов |
+| `not_authenticated` | `401` | Нет или не передан `Authorization` |
+| `token_not_valid` | `401` | Токен просрочен, отозван или повреждён |
+| `permission_denied` | `403` | Прав на объект не хватает |
+| `not_found` | `404` | Объект не найден или скрыт от этого пользователя |
+| `method_not_allowed` | `405` | Метод HTTP не поддерживается |
+| `batch_too_large` | `413` | Тело batch больше 64 КиБ |
+| `throttled` | `429` | Лимит запросов. Ждите `Retry-After` |
+| `search_unavailable` | `503` | Meilisearch недоступен и фолбэк не сработал |
+| `notifications_unavailable` | `503` | LunaSpire временно недоступен |
+| `batch_timeout` | `503` | Batch не уложился в отведённое время |
+
+<Aside type="note" title="Ошибки валидации">
+У `validation_error` есть `errors` — плоский список путей до полей, чтобы подсветить конкретный инпут:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Bad Request",
+  "code": "validation_error",
+  "errors": [
+    {"path": "limit", "code": "max_value", "message": "Ensure this value is less than or equal to 100."}
+  ]
+}
+```
+
+Если обработчик поднимает `LunaException` с числовым кодом, он приезжает строкой с префиксом `luna_`: например, `luna_4000` вместо `4000`.
+</Aside>
+
+---
+
+### <Icon name="shield" color="var(--sl-color-accent)" /> Авторизация (JWT)
+
+Схема та же, что в V2: `access` живёт 24 часа, `refresh` — 7 дней, при обновлении пара ротируется. Отличие одно: сессии ведутся на сервере, поэтому `revoke` реально гасит выданные токены.
+
+#### 1. Получение токена
+Отправьте `POST` на `/v3/auth/token/`, передав `username` и `password`.
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'POST' \
+      'https://api.lunastore.app/v3/auth/token/' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "username": "your_login",
+        "password": "your_password"
+      }'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    payload = {"username": "your_login", "password": "your_password"}
+    response = requests.post('https://api.lunastore.app/v3/auth/token/', json=payload)
+    print(response.json())  # {"access": "...", "refresh": "..."}
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="note" title="Двухфакторная аутентификация (2FA)">
+Если у пользователя включена двухфакторная защита, первый запрос вернёт `401` с `code: "luna_4000"`. Повторите его, добавив поле `"totp_code": "123456"`.
+</Aside>
+
+#### 2. Использование токена
+```http
+Authorization: Bearer <твой_access_токен>
+```
+
+#### 3. Обновление токена
+Отправьте `POST` на `/v3/auth/token/refresh/` с текущим `refresh`. В ответ придут **оба** новых токена — сохраните пару целиком, старый `refresh` после этого недействителен.
+
+```json
+{
+  "refresh": "<твой_refresh_токен>"
+}
+```
+
+#### 4. Отзыв токена
+`POST /v3/auth/token/revoke/` с телом `{"refresh": "<твой_refresh_токен>"}` завершает сессию: и `refresh`, и выданный вместе с ним `access` перестают работать. Ответ — `204` без тела.
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> Пакетные запросы (batch)
+
+Вместо `execute` из V2 в V3 есть `/v3/batch/`: клиент присылает операции по их `operationId` из OpenAPI, а в ответ получает массив с HTTP-статусом на каждый элемент.
+
+```json
+{
+  "requests": [
+    {"id": "app", "operation": "v3_apps_retrieve", "params": {"pk": 403}},
+    {"id": "builds", "operation": "v3_apps_distributions_list", "params": {"pk": 403}}
+  ]
+}
+```
+
+Лимиты, полный список операций и разбор ответа — на странице [batch](/api/v3/batch/).
+
+---
+
+### <Icon name="laptop" color="var(--sl-color-accent)" /> Первый запрос
+
+Проверьте, что инстанс отвечает, — без токена и без троттлинга.
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/health/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    response = requests.get('https://api.lunastore.app/v3/health/')
+    print(response.json())  # {"status": "ok"}
+    ```
+  </TabItem>
+</Tabs>
+
+Дальше собирайте каталог: `/v3/platforms/` → `/v3/apps/` → `/v3/apps/{id}/distributions/` → `download_url`.
+
+<Aside type="tip" title="Переход с V2">
+Что изменилось на уровне полей и что делать со старыми клиентами — в разделе [миграция с V2](/api/v2-to-v3/). Если вы всё ещё на V1, смотрите [таблицу замен](/api/v1-to-v3/).
+</Aside>

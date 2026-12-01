@@ -1,0 +1,145 @@
+---
+title: batch
+description: Пакетное выполнение read-операций каталога.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../i18n/shared/ru.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="POST" variant="success" size="medium" /> `/v3/batch/`
+
+Пакет из нескольких чтений за один HTTP-запрос. Операции задаются `operationId` из OpenAPI, ответ — массив с HTTP-статусом на каждый элемент. В отличие от `execute` из V2, ошибка одного элемента не ломает остальные и приходит в формате problem+json.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestBodyParams}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `requests` | `array` | **Да** | От 1 до 25 операций |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'POST' \
+      'https://api.lunastore.app/v3/batch/' \
+      -H 'accept: application/json' \
+      -H 'Content-Type: application/json' \
+      -d '{
+    "requests": [
+      {"id": "app", "operation": "v3_apps_retrieve", "params": {"pk": 403}},
+      {"id": "builds", "operation": "v3_apps_distributions_list", "params": {"pk": 403}}
+    ]
+  }'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    payload = {
+    "requests": [
+      {"id": "app", "operation": "v3_apps_retrieve", "params": {"pk": 403}},
+      {"id": "builds", "operation": "v3_apps_distributions_list", "params": {"pk": 403}}
+    ]
+  }
+    
+    response = requests.post('https://api.lunastore.app/v3/batch/', json=payload)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+#### Структура элемента `requests`
+
+| Поле | Тип | Обязательно | Описание |
+| :--- | :--- | :--- | :--- |
+| `id` | `string` | **Да** | Произвольный идентификатор, уникальный внутри пакета (до 64 символов) |
+| `operation` | `string` | **Да** | `operationId` операции из OpenAPI |
+| `params` | `object` | Нет | До 16 скалярных параметров: строки, целые числа, булевы |
+
+#### Доступные операции
+
+| `operation` | Что делает |
+| :--- | :--- |
+| `v3_apps_list` | Список приложений (можно с `q`) |
+| `v3_apps_retrieve` | Карточка приложения (`pk`) |
+| `v3_apps_distributions_list` | Сборки приложения (`pk`) |
+| `v3_categories_list` / `v3_categories_retrieve` | Категории |
+| `v3_categories_apps_list` | Приложения категории (`pk`) |
+| `v3_collections_list` / `v3_collections_retrieve` | Подборки |
+| `v3_collections_apps_list` | Приложения подборки (`pk`) |
+| `v3_distributions_list` / `v3_distributions_retrieve` | Сборки |
+| `v3_platforms_list` / `v3_platforms_retrieve` | Платформы |
+| `v3_users_list` | Пользователи (можно с `q`) |
+| `v3_users_retrieve` | Профиль (`pk`) |
+| `v3_search_suggestions_retrieve` | Подсказки поиска (`q`) |
+
+Аккаунт, токены, скачивание и любые записи в пакет не входят — для них есть прямые маршруты.
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Внешний HTTP-статус — `200`, даже если отдельные элементы упали: смотрите `status` каждого результата. `body` — либо нормальный ответ операции, либо problem+json.
+
+```json
+{
+  "results": [
+    {
+      "id": "app",
+      "status": 200,
+      "body": {"id": 403, "title": "Luna"}
+    },
+    {
+      "id": "builds",
+      "status": 200,
+      "body": {
+        "count": 1,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": 17,
+            "download_url": "https://api.lunastore.app/v3/distributions/17/download/"
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+<Aside type="caution" title="Лимиты">
+Тело — до 64 КиБ (`413`, `batch_too_large`). До 25 операций, из них не больше двух различных поисковых (`400`, `batch_search_limit`). Пакет целиком укладывается в ограниченное время: не успевшие операции вернут `503` с `code: "batch_timeout"`. Каждая операция считается в общий лимит запросов.
+</Aside>

@@ -1,0 +1,99 @@
+---
+title: Переход с V2
+description: Что изменилось между V2 и V3 на уровне запросов и ответов.
+---
+
+import { Aside, Tabs, TabItem, Icon } from '@astrojs/starlight/components';
+
+V2 продолжает работать по `/method/v2/` и `/v2/`, поэтому переход можно делать постепенно. Ниже — то, что реально поменялось в контракте.
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> Запросы
+
+| V2 | V3 |
+| :--- | :--- |
+| `GET /method/v2/marketplace/search/?query=cleaner&limit=1` | `GET /v3/apps/?q=cleaner&limit=1` |
+| `GET /method/v2/user/search/?query=publisher` | `GET /v3/users/?q=publisher` |
+| `GET /method/v2/search/suggest/?query=clean` | `GET /v3/search/suggestions/?q=clean` |
+| `GET /method/v2/distribution/by_app/?app_id=42` | `GET /v3/apps/42/distributions/` |
+| `POST /method/v2/execute/` | `POST /v3/batch/` |
+| `GET /method/v2/user/getNotificationToken/` | `GET /v3/me/notifications/` |
+| `GET /method/v2/service/heartbeat/` | `GET /v3/health/` |
+
+---
+
+### <Icon name="warning" color="var(--sl-color-accent)" /> Поля ответов
+
+- **`icon` у категории убран.** Остался абсолютный `icon_url` или `null`, если PNG для иконки не замаплен.
+- **`link` и `url` у сборки заменены одним `download_url`.** Он ведёт на `/v3/distributions/{id}/download/` и отвечает `302`.
+- **В карточку приложения добавлены `platforms` и `categories`.** Внутри платформы теперь есть `id`, а не только `code` и `name`.
+- **Медиа-ссылки абсолютные.** Протокол-относительных `//spire.lunastore.app/...` в V3 нет.
+- **Поле `url` веб-страницы приложения в V3 не отдаётся** — используйте `id`, чтобы собрать ссылку самому.
+
+---
+
+### <Icon name="error" color="var(--sl-color-accent)" /> Ошибки
+
+V2 отдаёт `{"error": "..."}` или `{"detail": "..."}` с числовыми кодами. V3 — `application/problem+json` со строковым `code`.
+
+<Tabs>
+  <TabItem label="V2">
+    ```json
+    {"error": "Query parameter is required"}
+    ```
+  </TabItem>
+  <TabItem label="V3">
+    ```json
+    {
+      "type": "about:blank",
+      "title": "Bad Request",
+      "status": 400,
+      "detail": "Bad Request",
+      "code": "validation_error",
+      "errors": [{"path": "limit", "code": "max_value", "message": "Ensure this value is less than or equal to 100."}]
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+Ветвитесь по `code`, а `errors[].path` используйте для подсветки конкретного поля.
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> Batch вместо execute
+
+<Tabs>
+  <TabItem label="V2: execute">
+    ```json
+    {
+      "code": [
+        {"method": "marketplace.retrieve", "params": {"pk": 42}},
+        {"method": "distribution.by_app", "params": {"app_id": 42}}
+      ]
+    }
+    ```
+  </TabItem>
+  <TabItem label="V3: batch">
+    ```json
+    {
+      "requests": [
+        {"id": "app", "operation": "v3_apps_retrieve", "params": {"pk": 42}},
+        {"id": "builds", "operation": "v3_apps_distributions_list", "params": {"pk": 42}}
+      ]
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+V2 отвечает массивом `responses` по позициям, а неизвестный метод отдаёт `error_code: 4005` внутри элемента. V3 возвращает `results`, где каждый элемент несёт свой `id`, HTTP-статус `status` и `body`; ошибка одного элемента не ломает остальные. Полный разбор — на странице [batch](/api/v3/batch/).
+
+---
+
+### <Icon name="lock" color="var(--sl-color-accent)" /> Токены и уведомления
+
+Логин и refresh в обеих версиях возвращают `{"access": "...", "refresh": "..."}`. Но в V3 сессии хранятся на сервере, поэтому `/v3/auth/token/revoke/` реально гасит и `access`, выданный вместе с отозванным `refresh`, — а не только добавляет refresh в чёрный список.
+
+Уведомления больше не требуют отдельного токена LunaSpire: `GET /v3/me/notifications/` принимает обычный bearer-токен LunaStore и сразу отдаёт входящие с `unread_count`.
+
+<Aside type="tip" title="Что осталось на V2">
+Токены загрузки (`/v2/user/getPublicUploadToken/`, `/v2/user/getPrivateUploadToken/`) и служебные методы `/v2/service/` в V3 не переехали. Используйте их как раньше.
+</Aside>

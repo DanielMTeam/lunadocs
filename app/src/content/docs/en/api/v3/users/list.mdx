@@ -1,0 +1,99 @@
+---
+title: list
+description: User list with search.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/users/`
+
+Active users of the instance. With `q` the search goes to Meilisearch; without it you get a plain paginated list.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `q` | `string` | Нет | Username search query |
+| `limit` | `integer` | Нет | Page size (default `20`, maximum `100`) |
+| `offset` | `integer` | Нет | Offset |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/users/?q=myslivets' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    params = {
+        'q': 'myslivets',
+    }
+    
+    response = requests.get('https://api.lunastore.app/v3/users/', params=params)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Blocked users are excluded. Contact fields come as stored: `null` when the user left them empty.
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 1,
+      "username": "myslivets",
+      "telegram": "myslivets",
+      "discord": null,
+      "description": "Разработчик LunaStore",
+      "website": "https://lunastore.app",
+      "openvk": null,
+      "avatar_url": "https://spire.lunastore.app/public/4c/d9/4cd9a4db.png"
+    }
+  ]
+}
+```
