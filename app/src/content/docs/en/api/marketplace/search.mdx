@@ -1,0 +1,121 @@
+---
+title: search
+description: Search apps via Meilisearch with pagination and filters.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/method/v2/marketplace/search/`
+
+Current Meilisearch-based app search. Unlike V1, the response uses the familiar paginated format, and you can also filter by category, author, and free status.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `query` | `string` | **Yes** | Text query ^_^ |
+| `category` | `integer` | No | Category ID for filtering |
+| `author` | `integer` | No | Author user ID |
+| `is_free` | `string` | No | Free apps only (`on`, `1`, or `true`) |
+| `limit` | `integer` | No | Page size (default `20`, max `100`) |
+| `offset` | `integer` | No | Result offset (V2 pagination) |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/method/v2/marketplace/search/?query=luna&limit=1' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    params = {
+        'query': 'luna',
+        'limit': 1,
+        # 'category': 1,
+        # 'author': 42,
+        # 'is_free': 'true',
+    }
+
+    response = requests.get('https://api.lunastore.app/method/v2/marketplace/search/', params=params)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+On success, returns a paginated list of apps:
+
+```json
+{
+  "count": 10,
+  "next": "http://api.lunastore.app/method/v2/marketplace/search/?limit=1&offset=1&query=luna",
+  "previous": null,
+  "results": [
+    {
+      "id": 403,
+      "title": "Luna",
+      "description": "The classic default Luna theme from Windows XP. Handy if your XP build is missing it.",
+      "original_author": "Microsoft",
+      "slogan": "A genre classic. No more.",
+      "price": 0,
+      "requirements": "**Operating system:** Windows XP or higher",
+      "screenshot_urls": [
+        "//spire.lunastore.app/public/04/69/0469a57102981b2dc50c70f8092183f3b782919995d598910a38f4477dad805e.png"
+      ],
+      "developer_site": null,
+      "is_demo": false,
+      "is_under_dmca": false,
+      "icon_url": "//spire.lunastore.app/public/64/f3/64f33493ebf471e2bf6b7e7fac116961dce6157a9f7e601670c00939b109b2a8.png",
+      "user": {
+        "id": 1,
+        "username": "myslivets",
+        "avatar_url": "//spire.lunastore.app/public/4c/d9/4cd9a4db8116107831b90c3b152b92adbaed2663b8dfa8b704bd93b694cebea8.jfif"
+      }
+    }
+  ]
+}
+```
+
+<Aside type="caution" title="Search errors">
+If you omit `query`, the API returns HTTP `400` with a body like `{"error": "..."}`. If Meilisearch is unavailable — HTTP `503` with the same format.
+</Aside>

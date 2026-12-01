@@ -1,0 +1,91 @@
+---
+title: token/revoke
+description: End a session.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="POST" variant="success" size="medium" /> `/v3/auth/token/revoke/`
+
+Kills the session: both the `refresh` and the `access` issued with it stop working. No authorization header needed — the `refresh` in the body is enough.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestBodyParams}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `refresh` | `string` | **Да** | Refresh token of the session to end |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'POST' \
+      'https://api.lunastore.app/v3/auth/token/revoke/' \
+      -H 'accept: application/json' \
+      -H 'Content-Type: application/json' \
+      -d '{
+    "refresh": "<your_refresh_token>"
+  }'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    payload = {
+    "refresh": "<your_refresh_token>"
+  }
+    
+    response = requests.post('https://api.lunastore.app/v3/auth/token/revoke/', json=payload)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Success is `204` with no body. An invalid or already revoked token gives `401` with `code: "token_not_valid"`.
+
+```json
+{
+  "type": "about:blank",
+  "title": "Unauthorized",
+  "status": 401,
+  "detail": "Invalid refresh token.",
+  "code": "token_not_valid"
+}
+```

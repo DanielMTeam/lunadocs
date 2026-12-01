@@ -1,0 +1,52 @@
+---
+title: Migrating from V1
+description: Replacement table for clients still using V1 RPC.
+---
+
+import { Aside, Badge, Icon } from '@astrojs/starlight/components';
+
+V1 RPC (`/method/...`) is removed in this release. Below is what to call instead. If you are already on V2, see [migrating from V2](/en/api/v2-to-v3/).
+
+<Aside type="danger" title="V1 is gone">
+Requests to old paths such as `/method/marketplace/getAppInfo/` now return `404`. This is not a temporary shutdown — the routes are removed from the router.
+</Aside>
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> Replacement table
+
+| Was (V1, `/method/`) | Now (V3) |
+| :--- | :--- |
+| `user/getProfileInfo/?id=ID` | `GET /v3/users/{id}/` |
+| `user/search/?query=TEXT` | `GET /v3/users/?q=TEXT` |
+| `marketplace/getAppInfo/?id=ID` | `GET /v3/apps/{id}/` |
+| `marketplace/search/?query=TEXT` | `GET /v3/apps/?q=TEXT` |
+| `category/getAppList/?id=ID` | `GET /v3/categories/{id}/apps/` |
+| `distribution/getDistributionsList/?id=ID` | `GET /v3/apps/{id}/distributions/` |
+| `user/getNotificationToken/` | `GET /v3/me/notifications/` |
+| `user/getPublicUploadToken/`, `user/getPrivateUploadToken/` | Unchanged: `/v2/user/getPublicUploadToken/` and `/v2/user/getPrivateUploadToken/` |
+| `service/heartbeat/` | `GET /v3/health/` |
+| `service/developersList/`, `service/kunyakin/` | Unchanged: `/v2/service/developersList/` and `/v2/service/kunyakin/` |
+
+Upload tokens and service methods did not move to V3: they keep their V2 paths. The web app uses `/uploads/token/public/` and `/uploads/token/private/` instead.
+
+---
+
+### <Icon name="warning" color="var(--sl-color-accent)" /> What else changed
+
+- **Search** no longer requires `query`: the parameter is `q`, and without it `/v3/apps/` behaves as a plain list.
+- **Responses** are always paginated: `count`, `next`, `previous`, `results`. The V1 enumerated map (`{"1": {...}}`) is gone everywhere.
+- **Errors** arrive as `application/problem+json` with a string `code`, not as `{"error": "..."}`.
+- **Media links** are absolute, including `icon_url` and `next`/`previous`.
+- **Monitoring**: if an uptime check watched `service/heartbeat/`, point it at `/v3/health/`. The answer is shorter — just `status`.
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> Upgrade order
+
+<Aside type="caution" title="LunaSpire first">
+Upgrade LunaSpire to a version that accepts the new service token, and only then Django. When rolling back, roll back the application and the proxy config together.
+</Aside>
+
+1. Check whether any client still calls unversioned `/method/` paths. Those now return `404`.
+2. Replace them using the table above and run your instance's tests.
+3. Point uptime monitoring at `/v3/health/`.
+4. Deploy LunaSpire, then Django.

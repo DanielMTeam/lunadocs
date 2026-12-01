@@ -1,0 +1,104 @@
+---
+title: retrieve
+description: Detailed information about a specific collection.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/method/v2/collection/{id}/`
+
+Fetch a single collection card: title, description, owner, flags, and icon mosaic.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsPath}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `id` | `integer` | **Yes** | Collection ID |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/method/v2/collection/37/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    response = requests.get('https://api.lunastore.app/method/v2/collection/37/')
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+```json
+{
+  "id": 37,
+  "title": "Windows XP - Essential programs",
+  "description": "A basic set of programs, add-ons, and themes from the Windows XP era.",
+  "owner": {
+    "id": 347,
+    "username": "dexoff",
+    "telegram": "dexofluna",
+    "discord": "dexoffc",
+    "description": "shashasha :3",
+    "website": "https://tiktok.com/@https_dexoff",
+    "openvk": "none",
+    "avatar_url": "//spire.lunastore.app/public/8d/01/8d01c7804546c909302ba6ba0a8233495398aa6f3fa8800264252b4860711737.png"
+  },
+  "is_system": false,
+  "is_public": true,
+  "created_at": "2026-09-06T16:52:47.947404Z",
+  "updated_at": "2026-09-11T15:39:09.839826Z",
+  "items_count": 17,
+  "mosaic_icons": [
+    "//spire.lunastore.app/public/12/37/1237df44502c1142662c1967f9a88c141a51dbe22dd0d042655e4e47673fa211.png",
+    "//spire.lunastore.app/public/d1/a3/d1a3286157334b6dd645097ed2e5c96d2a2444272fd352c600ca701fcbbc9918.png",
+    "//spire.lunastore.app/public/69/8d/698d80a249cf430f6404b8c9b39ce9f705c350709dea11ba05964220e93a3a16.png",
+    "//spire.lunastore.app/public/e7/c1/e7c1264192c73d9a425737effd7c1aee8bd64ffa70883a25558814bf496d9358.png"
+  ]
+}
+```
+
+<Aside type="note" title="System collections">
+Flag `is_system: true` means a system collection (e.g. “Liked”). An owner has at most one such collection.
+</Aside>

@@ -1,0 +1,99 @@
+---
+title: retrieve
+description: A single collection by ID.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/collections/{id}/`
+
+Collection details. A private collection is visible only to its owner; everyone else gets `404`.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsPath}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `id` | `integer` | **Да** | Collection ID |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/collections/{id}/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    response = requests.get('https://api.lunastore.app/v3/collections/{id}/')
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+The owner arrives as an embedded user object. The collection's app list lives on [collections/apps](/en/api/v3/collections/apps/).
+
+```json
+{
+  "id": 37,
+  "title": "Классика для XP",
+  "description": "Подборка тем и утилит",
+  "owner": {
+    "id": 1,
+    "username": "myslivets",
+    "telegram": "myslivets",
+    "discord": null,
+    "description": "Разработчик LunaStore",
+    "website": "https://lunastore.app",
+    "openvk": null,
+    "avatar_url": "https://spire.lunastore.app/public/4c/d9/4cd9a4db.png"
+  },
+  "is_system": false,
+  "is_public": true,
+  "created_at": "2026-01-10T09:00:00Z",
+  "updated_at": "2026-01-15T12:00:00Z",
+  "items_count": 12,
+  "mosaic_icons": [
+    "https://spire.lunastore.app/public/64/f3/64f33493ebf4.png"
+  ]
+}
+```

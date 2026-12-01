@@ -1,0 +1,162 @@
+---
+title: .env configuration
+description: Overview of environment variables for configuring a LunaStore instance.
+---
+
+import { Aside, Icon } from '@astrojs/starlight/components';
+
+LunaStore is configured via a `.env` file at the repository root. Template — [`.env.example`](https://github.com/DanielMTeam/lunastore/blob/main/.env.example). Copy it to `.env` and adjust for your instance.
+
+<Aside type="note" title="django-constance">
+  Many settings below are managed through django-constance: admin changes may sync back into `.env`. Manual file edits usually require an application restart.
+</Aside>
+
+## <Icon name="setting" color="var(--sl-color-accent)" /> Core instance and Django settings
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `VERSION` | LunaStore instance version | `"2.7"` |
+| `ADMIN_URL` | Admin panel path | `".."` |
+| `EXTERNAL_MEDIA_URL` | UGC / media serving URL | `"http://192.168.1.10/media/"` |
+| `SECRET_KEY` | Django secret key | `""` |
+| `DEBUG` | Debug mode (`"True"` for dev, `"False"` for prod) | `"True"` |
+| `ADMIN_EMAIL` | Administrator contact email | `"questions@example.com"` |
+
+<Aside type="danger" title="Pay attention!">
+* **`SECRET_KEY`**: must be as strong as possible. Never expose it publicly.
+* **`DEBUG`**: `"True"` only for development. In production always `"False"`, or you risk leaking data and server details.
+</Aside>
+
+## <Icon name="document" color="var(--sl-color-accent)" /> Database (PostgreSQL)
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `DB_NAME` | Database name | `"lunastore"` |
+| `DB_USER` | Database username | `"db"` |
+| `DB_PASSWORD` | Database password | `""` |
+| `DB_HOST` | Host. If Postgres is in the same Docker Compose — usually `db` | `"db"` |
+| `DB_PORT` | PostgreSQL port | `"5432"` |
+
+## <Icon name="external" color="var(--sl-color-accent)" /> Auth (OpenID / Authentik)
+
+If you use a third-party OIDC provider (e.g. Authentik):
+
+| Variable | Description |
+| :--- | :--- |
+| `OIDC_CLIENT_ID` | Client ID |
+| `OIDC_CLIENT_SECRET` | Client Secret |
+| `OIDC_ENDPOINT` | Provider base endpoint |
+| `OIDC_TOKEN_ENDPOINT` | Token endpoint |
+| `OIDC_USER_ENDPOINT` | User profile endpoint |
+| `LOGIN_REDIRECT_URL` | Redirect after login |
+| `LOGOUT_REDIRECT_URL` | Redirect after logout |
+| `OIDC_SIGN_ALGO` | Signing algorithm (e.g. `RS256`) |
+| `OIDC_JWKS_ENDPOINT` | JWKS for signature verification |
+
+## <Icon name="random" color="var(--sl-color-accent)" /> LunaSpire and API
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `LUNASPIRE_SECRET_KEY` | LunaSpire secret (must match Spire config) | `"supersecretkey"` |
+| `LUNASPIRE_URL` | Full LunaSpire URL | `"http://192.168.1.10:8080"` |
+| `LUNASPIRE_URL_WITHOUT_PROTO` | Spire domain without scheme | `"spire.lunastore.app"` |
+| `API_URL` | LunaStore API URL | `"http://192.168.1.10:7088"` |
+
+## <Icon name="approve-check" color="var(--sl-color-accent)" /> Search (Meilisearch)
+
+Full-text search for apps and users.
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `MEILISEARCH_ENABLED` | Whether Meilisearch is enabled | `"True"` |
+| `MEILISEARCH_URL` | Instance URL (inside Docker usually `http://meilisearch:7700`) | `"http://meilisearch:7700"` |
+| `MEILI_MASTER_KEY` | Meilisearch master key (change in prod) | `"change-me-in-production"` |
+
+<Aside type="tip">
+  After the catalog is first populated, run `reindex_search` (in dev: `make dev-reindex-search`), otherwise search may be empty.
+</Aside>
+
+## <Icon name="forward-slash" color="var(--sl-color-accent)" /> Network, domains, and security
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `ALLOWED_HOSTS` | Allowed hosts. Separator — `;` | `"192.168.1.10;127.0.0.1"` |
+| `TRUSTED_PROXIES` | Proxies trusted for `CF-Connecting-IP` / `X-Real-IP` / `X-Forwarded-For` | `"10.0.0.0/8;127.0.0.1"` |
+| `CORS_ALLOWED_ORIGINS` | CORS origins | `"http://192.168.1.10"` |
+| `CSRF_TRUSTED_ORIGINS` | Trusted CSRF origins | `"https://lunastore.app"` |
+| `SESSION_COOKIE_DOMAIN` | Session cookie domain | `".lunastore.app"` |
+| `CSRF_COOKIE_DOMAIN` | CSRF cookie domain | `".lunastore.app"` |
+| `MOTD_LIST` | Messages of the day (MOTD), separated by `;` | `"Windows XP;time to serve drinks"` |
+| `GEO_DOMAIN_PROXY_ENABLED` | Geo-proxying to regional domains | `"True"` |
+| `GEO_DOMAIN_OVERRIDES` | JSON domain overrides by country (`BASE_URL` / `API_URL` / `SPIRE_URL`) | see `.env.example` |
+| `ALLOW_MODERATOR_LOGIN_AS_USER` | Allow moderators to log in as a user | `False` |
+| `ENABLE_DRM` | Enable DRM logic | `"True"` |
+| `ENABLE_DISTRIBUTION_PROXY` | Proxy distribution downloads | `"True"` |
+
+## <Icon name="laptop" color="var(--sl-color-accent)" /> Registration, accounts, and invites
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `BCRYPT_ROUNDS` | bcrypt rounds (keep the default) | `12` |
+| `REGISTRATION_IS_ENABLED` | Open registration | `"True"` |
+| `DEVELOPER_REGISTRATION_IS_ENABLED` | Developer status applications | `"True"` |
+| `INVITES_ON_REGISTER` | Invite-only registration | `"True"` |
+| `MAX_INVITE_USES_COUNT` | How many times one invite can be used | `3` |
+| `MAX_INVITE_DAYS_LIMIT` | Daily invite issuance limit | `7` |
+| `RETENTION_ACTIVITY_LOG_DAYS` | Activity log retention (including IP), days; `0` = minimal / GDPR-friendly | `0` |
+
+## <Icon name="document" color="var(--sl-color-accent)" /> SMTP (email)
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `EMAIL_HOST` | SMTP host | `"smtp.gmail.com"` |
+| `EMAIL_PORT` | Port | `"587"` |
+| `EMAIL_USE_TLS` | TLS | `"True"` |
+| `EMAIL_USE_SSL` | SSL | `"False"` |
+| `EMAIL_HOST_USER` | SMTP login | `"your_email@gmail.com"` |
+| `EMAIL_HOST_PASSWORD` | Password / app password | `""` |
+| `DEFAULT_FROM_EMAIL` | Default From | `"your_email@gmail.com"` |
+
+## <Icon name="rocket" color="var(--sl-color-accent)" /> Rate limits and API throttle
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `RATE_LIMIT_ENABLED` | Site-wide rate limits | `"True"` |
+| `RATE_LIMIT_WINDOW` | Requests per window | `25` |
+| `RATE_LIMIT` | Window length in seconds | `45` |
+| `API_THROTTLE_ENABLED` | DRF API throttle | `"True"` |
+| `API_THROTTLE_ANON_RATE` | Anonymous limit (`number/period`, period = `s\|m\|h\|d`) | `"1000/hour"` |
+| `API_THROTTLE_USER_RATE` | Authenticated user limit | `"5000/hour"` |
+
+## <Icon name="information" color="var(--sl-color-accent)" /> Logging and monitoring
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `TELEGRAM_LOGGER_ENABLED` | Logs to Telegram | `True` |
+| `TELEGRAM_BOT_TOKEN` | Bot token | `""` |
+| `TELEGRAM_LOG_CHAT_ID` | Chat ID | `""` |
+| `TELEGRAM_LOG_TOPIC_ID` | Topic ID (if forum) | `""` |
+| `LOG_MODERATOR_LOGINS` | Log moderator logins | `"True"` |
+| `SENTRY_ENABLED` | Send errors to GlitchTip / Sentry | `"True"` |
+| `SENTRY_DSN` | Project DSN (empty = off) | `""` |
+| `SENTRY_TRACES_SAMPLE_RATE` | Tracing sample rate (`0.0` – `1.0`) | `0.2` |
+| `SENTRY_PROFILES_SAMPLE_RATE` | Profiling sample rate | `0.1` |
+| `SENTRY_ENVIRONMENT` | Environment tag | `"production"` |
+
+## <Icon name="puzzle" color="var(--sl-color-accent)" /> ClickHouse analytics (optional)
+
+Disabled by default. Started with the Compose `analytics` profile.
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `ANALYTICS_ENABLED` | Enable analytics | `"False"` |
+| `CLICKHOUSE_HOST` | Host | `"clickhouse"` |
+| `CLICKHOUSE_PORT` | HTTP port | `8123` |
+| `CLICKHOUSE_USER` | User | `"analytics"` |
+| `CLICKHOUSE_PASSWORD` | Password | `"analytics"` |
+| `CLICKHOUSE_DATABASE` | Database | `"lunastore_analytics"` |
+| `CLICKHOUSE_SECURE` | HTTPS to ClickHouse | `"False"` |
+
+<Aside type="tip">
+  Dev: `make dev-analytics-up`, then `make dev-analytics-migrate`. Prod: `make analytics-up` / `make analytics-migrate`.
+</Aside>

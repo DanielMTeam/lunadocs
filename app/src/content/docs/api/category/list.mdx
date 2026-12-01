@@ -5,6 +5,8 @@ description: Метод позволяет получить список все�
 
 import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
 
+import shared from '../../../../i18n/shared/ru.json';
+
 <style>{`
     h1#_top {
         display: none !important;
@@ -36,16 +38,16 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
 
 ---
 
-### <Icon name="open-book" color="var(--sl-color-accent)" /> Параметры запроса (Query)
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
 
-| Параметр | Тип | Обязательно | Описание |
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
 | :--- | :--- | :--- | :--- |
 | `limit` | `integer` | Нет | Лимит выдачи (пагинация V2) |
 | `offset`| `integer` | Нет | Сдвиг выдачи (пагинация V2) |
 
 ---
 
-### <Icon name="rocket" color="var(--sl-color-accent)" /> Пример использования
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
 
 <Tabs>
   <TabItem label="cURL" icon="terminal">
@@ -67,9 +69,9 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
 
 ---
 
-### <Icon name="comment-alt" color="var(--sl-color-accent)" /> Формат ответа
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
 
-При успешном запросе возвращается список категорий с поддержкой пагинации:
+При успешном запросе возвращается список категорий с поддержкой пагинации. Поле `icon` — CSS-класс спрайта сайдбара; `banner_url` — URL баннера категории или `null`, если баннер не задан.
 
 ```json 
 {
@@ -80,12 +82,16 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
     {
       "id": 1,
       "name": "Инструменты",
-      "description": "Лучшие инструменты"
+      "description": "Лучшие инструменты",
+      "icon": "util",
+      "banner_url": "/staticfiles/img/categorybanner/games.png"
     },
     {
       "id": 2,
       "name": "Утилиты",
-      "description": "Полезные программы"
+      "description": "Полезные программы",
+      "icon": "media",
+      "banner_url": null
     }
   ]
 }

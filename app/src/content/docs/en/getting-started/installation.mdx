@@ -1,0 +1,179 @@
+---
+title: Installation guide
+description: Step-by-step guide to deploying LunaStore.
+tableOfContents: false
+---
+
+import { Aside, Steps, Tabs, TabItem, Card, Icon } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="System requirements">
+  Before installing, make sure the server meets at least:
+  - **CPU:** 2 cores or more
+  - **RAM:** 4 GB or more
+  - **Disk:** 20+ GB free space
+  - **Software:** Docker and Docker Compose (`docker compose` plugin or classic `docker-compose`)
+</Aside>
+
+<Aside type="note" title="Stack">
+  LunaStore runs in Docker: Django (web / admin / API), PostgreSQL 18, Redis, Meilisearch, optional **ClickHouse** (analytics), and [LunaSpire](https://github.com/DanielMTeam/lunaspire) (CDN/media). Source: [DanielMTeam/lunastore](https://github.com/DanielMTeam/lunastore).
+</Aside>
+
+<Aside type="danger" title="Important warning">
+  Officially we support **development** deployments. **Production / self-hosting** can be started via `setup.sh prod` and `docker-compose.selfhost.yml`, but there is no guarantee it will “just work” on every server — proceed at your own risk and always put a reverse proxy in front.
+</Aside>
+
+Choose a deployment method:
+
+<Tabs>
+  <TabItem label="Automatic install" icon="rocket">
+    Clone the repository **including the LunaSpire submodule**, then run the interactive wizard:
+
+    ```bash
+    git clone --recurse-submodules https://github.com/DanielMTeam/lunastore
+    cd lunastore
+    ```
+
+    <Tabs>
+      <TabItem label="Linux (.sh)">
+        ```bash
+        chmod +x setup.sh
+        ./setup.sh
+        ```
+
+        Or skip the wizard:
+
+        ```bash
+        ./setup.sh dev    # local development (Debug=True)
+        ./setup.sh prod   # self-hosting (Debug=False, passwords generated)
+        ```
+
+        *If you lack execute permission: `bash setup.sh`.*
+      </TabItem>
+      <TabItem label="Windows (.ps1)">
+        ```powershell
+        .\setup.ps1 dev
+        ```
+
+        The script starts `docker-compose.dev.yml`, runs migrate / collectstatic / createcachetable, and can create a superuser.
+      </TabItem>
+    </Tabs>
+
+    <Aside type="tip" title="What the wizard does">
+      - checks Docker / Docker Compose
+      - creates `.env` from `.env.example` (in prod also generates secrets and asks for a domain)
+      - starts containers (`docker-compose.dev.yml` or `docker-compose.selfhost.yml`)
+      - in dev: migrate, collectstatic, createcachetable
+      - optionally creates a superuser
+    </Aside>
+  </TabItem>
+
+  <TabItem label="Manual install" icon="setting">
+    <Steps>
+    1.  ### Clone the repository
+        ```bash
+        git clone --recurse-submodules https://github.com/DanielMTeam/lunastore
+        cd lunastore
+        ```
+
+        If you forgot the submodule:
+        ```bash
+        git submodule update --init --recursive
+        ```
+
+    2.  ### Prepare `.env`
+        ```bash
+        cp .env.example .env
+        ```
+        Fill in at least the DB, `SECRET_KEY`, `LUNASPIRE_*`, `ALLOWED_HOSTS`, CORS/CSRF, and `MEILI_MASTER_KEY`. Details — in [Configuration](/en/getting-started/configuration/).
+
+    3.  ### Build and start containers
+        <Tabs>
+          <TabItem label="Development">
+            ```bash
+            make dev-build
+            make dev-up
+            ```
+            Compose file: `docker-compose.dev.yml`.
+          </TabItem>
+          <TabItem label="Production (self-host)">
+            ```bash
+            make build
+            make up
+            ```
+            Compose file: `docker-compose.selfhost.yml`. On start the container runs `migrate`, `collectstatic`, and `createcachetable`.
+          </TabItem>
+        </Tabs>
+
+    4.  ### Migrations and cache (mainly for Development)
+        <Tabs>
+          <TabItem label="Development">
+            ```bash
+            make dev-migrate
+            make dev-cachetable
+            make dev-collectstatic
+            ```
+          </TabItem>
+          <TabItem label="Production (self-host)">
+            Usually already done by `make up`. If needed manually:
+            ```bash
+            make migrate
+            make cachetable
+            make collectstatic
+            ```
+          </TabItem>
+        </Tabs>
+
+    5.  ### Create an administrator
+        <Tabs>
+          <TabItem label="Development">
+            ```bash
+            make dev-superuser
+            ```
+          </TabItem>
+          <TabItem label="Production (self-host)">
+            ```bash
+            make superuser
+            ```
+          </TabItem>
+        </Tabs>
+
+    6.  ### (Optional) Reindex search
+        After the catalog is first populated:
+        ```bash
+        make dev-reindex-search
+        ```
+        (in production: `docker compose -f docker-compose.selfhost.yml exec lunastore python manage.py reindex_search`)
+    </Steps>
+  </TabItem>
+</Tabs>
+
+---
+
+## <Icon name="information" color="var(--sl-color-accent)" /> Services and ports
+
+After a successful start (dev or self-host), these ports are typically exposed:
+
+| Service | Purpose | Port |
+| :--- | :--- | :--- |
+| **web** | Main site | `9088` |
+| **admin** | Admin panel | `8088` |
+| **api** | LunaStore API | `7088` |
+| **lunaspire** | Media / CDN engine | `6080` |
+| **clickhouse** | Analytics (optional, Compose profile `analytics`) | `8123` / `9000` (dev) |
+
+In development, PostgreSQL (`5432`), Redis (`6379`), and Meilisearch (`7700`) are also published. ClickHouse does **not** start with the main stack — only with the Compose `analytics` profile:
+
+```bash
+make dev-analytics-up      # development
+make analytics-up          # production / self-host
+```
+
+After starting, set `ANALYTICS_ENABLED=True` in `.env` and run analytics migrations (`make dev-analytics-migrate` / `make analytics-migrate`). Variable details — in [Configuration](/en/getting-started/configuration/).
+
+<Aside type="note">
+  In production put a reverse proxy (Caddy / Nginx / Apache) on your domain and proxy traffic to these ports. You can change port mappings in `docker-compose.dev.yml` or `docker-compose.selfhost.yml` before `make build` / `make up`.
+</Aside>
+
+<div style="margin-top: 3rem; text-align: center;">
+  **Need help?** Check our [Telegram channel](https://t.me/lunastore_official)
+</div>

@@ -1,0 +1,103 @@
+---
+title: distributions
+description: Сборки конкретного приложения.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/ru.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/apps/{id}/distributions/`
+
+Список сборок приложения — то, что нужно для вкладки «Скачать». Отсортирован по дате публикации, свежие сверху.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsPath}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `id` | `integer` | **Да** | ID приложения |
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `limit` | `integer` | Нет | Размер страницы (по умолчанию `20`, максимум `100`) |
+| `offset` | `integer` | Нет | Сдвиг выдачи |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/apps/{id}/distributions/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    response = requests.get('https://api.lunastore.app/v3/apps/{id}/distributions/')
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Если файл загружен, `download_url` ведёт на эндпоинт скачивания и отвечает `302` на файл. Для сборки без файла `download_url` — `null`, а `has_download` — `false`.
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 17,
+      "app": 403,
+      "version": "1.2",
+      "download_url": "https://api.lunastore.app/v3/distributions/17/download/",
+      "has_download": true,
+      "published": "2026-01-15T12:00:00Z",
+      "lunabox_manifest": null,
+      "platform": {"id": 3, "code": "mobile", "name": "Windows 10 Mobile"},
+      "platforms": [{"id": 3, "code": "mobile", "name": "Windows 10 Mobile"}]
+    }
+  ]
+}
+```

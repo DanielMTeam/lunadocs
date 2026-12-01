@@ -1,0 +1,17 @@
+{
+  "requestParams": "Параметры запроса",
+  "requestParamsQuery": "Параметры запроса (Query)",
+  "requestParamsPath": "Параметры запроса (Path)",
+  "requestBodyParams": "Параметры тела запроса (JSON Body)",
+  "usageExample": "Пример использования",
+  "requestExamples": "Примеры запросов",
+  "responseFormat": "Формат ответа",
+  "param": "Параметр",
+  "type": "Тип",
+  "required": "Обязательно",
+  "description": "Описание",
+  "where": "Где",
+  "field": "Поле",
+  "yes": "Да",
+  "no": "Нет"
+}

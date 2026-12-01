@@ -1,0 +1,102 @@
+---
+title: notifications
+description: Уведомления пользователя.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/ru.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/me/notifications/`
+
+Входящие уведомления напрямую по bearer-токену — без отдельного токена LunaSpire, как было в V2.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `page` | `integer` | Нет | Номер страницы, начиная с `1` (по умолчанию `1`) |
+| `limit` | `integer` | Нет | Размер страницы (по умолчанию `20`, максимум `100`) |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/me/notifications/?page=1&limit=20' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    params = {
+        'page': 1,
+        'limit': 20,
+    }
+    
+    response = requests.get('https://api.lunastore.app/v3/me/notifications/', params=params)
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Пагинация здесь постраничная, а не `limit`/`offset`: `next` и `previous` уже содержат `page` и `limit`. Уведомление без `read_at` считается непрочитанным, `unread_count` — счётчик по всем страницам.
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 68,
+      "title": "Твоё приложение опубликовано",
+      "content": "Luna теперь доступна в каталоге.",
+      "type": "success",
+      "created_at": "2026-01-15T12:00:00Z",
+      "read_at": null
+    }
+  ],
+  "unread_count": 1
+}
+```
+
+<Aside type="caution" title="Лимиты и недоступность">
+`429` — сработал лимит LunaSpire, ждите `Retry-After`. `503` с `code: "notifications_unavailable"` — сервис временно недоступен, повторите позже.
+</Aside>

@@ -1,0 +1,115 @@
+---
+title: retrieve
+description: A single application card by ID.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/v3/apps/{id}/`
+
+A single application card. Private apps are visible only to their author and to users granted access; everyone else gets `404`. DMCA-blocked apps are never served.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsPath}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `id` | `integer` | **Да** | Application ID |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/apps/{id}/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    
+    response = requests.get('https://api.lunastore.app/v3/apps/{id}/')
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+V3 adds `platforms` and `categories` to the card, so no extra request for categories is needed. Media links are absolute.
+
+```json
+{
+  "id": 403,
+  "title": "Luna",
+  "description": "Та самая стандартная тема Luna из Windows XP.",
+  "original_author": "Microsoft",
+  "slogan": "Классика жанра. No more.",
+  "price": 0,
+  "requirements": "**Операционная система:** Windows XP и выше",
+  "screenshot_urls": [
+    "https://spire.lunastore.app/public/04/69/0469a5710298.png"
+  ],
+  "developer_site": null,
+  "is_demo": false,
+  "is_under_dmca": false,
+  "icon_url": "https://spire.lunastore.app/public/64/f3/64f33493ebf4.png",
+  "user": {
+    "id": 1,
+    "username": "myslivets",
+    "telegram": "myslivets",
+    "discord": null,
+    "description": "Разработчик LunaStore",
+    "website": "https://lunastore.app",
+    "openvk": null,
+    "avatar_url": "https://spire.lunastore.app/public/4c/d9/4cd9a4db.png"
+  },
+  "version": "1.2",
+  "platforms": [
+    {"id": 3, "code": "mobile", "name": "Windows 10 Mobile"}
+  ],
+  "categories": [
+    {
+      "id": 9,
+      "name": "Инструменты",
+      "description": "Лучшие инструменты",
+      "icon_url": "https://lunastore.app/staticfiles/img/category-icons/util.png",
+      "banner_url": null
+    }
+  ]
+}
+```

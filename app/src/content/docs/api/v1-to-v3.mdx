@@ -1,0 +1,52 @@
+---
+title: Переход с V1
+description: Таблица замен для клиентов, которые ещё работают с V1 RPC.
+---
+
+import { Aside, Badge, Icon } from '@astrojs/starlight/components';
+
+V1 RPC (`/method/...`) с декабря 2026 года удалён. Ниже — что вызывать вместо него. Если вы уже на V2, вам нужен раздел [переход с V2](/api/v2-to-v3/).
+
+<Aside type="danger" title="V1 больше нет">
+Запросы на старые пути вида `/method/marketplace/getAppInfo/` вернут `404`. Это не временное отключение — маршруты удалены из роутера.
+</Aside>
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> Таблица замен
+
+| Было (V1, `/method/`) | Стало (V3) |
+| :--- | :--- |
+| `user/getProfileInfo/?id=ID` | `GET /v3/users/{id}/` |
+| `user/search/?query=TEXT` | `GET /v3/users/?q=TEXT` |
+| `marketplace/getAppInfo/?id=ID` | `GET /v3/apps/{id}/` |
+| `marketplace/search/?query=TEXT` | `GET /v3/apps/?q=TEXT` |
+| `category/getAppList/?id=ID` | `GET /v3/categories/{id}/apps/` |
+| `distribution/getDistributionsList/?id=ID` | `GET /v3/apps/{id}/distributions/` |
+| `user/getNotificationToken/` | `GET /v3/me/notifications/` |
+| `user/getPublicUploadToken/`, `user/getPrivateUploadToken/` | Без изменений: `/v2/user/getPublicUploadToken/` и `/v2/user/getPrivateUploadToken/` |
+| `service/heartbeat/` | `GET /v3/health/` |
+| `service/developersList/`, `service/kunyakin/` | Без изменений: `/v2/service/developersList/` и `/v2/service/kunyakin/` |
+
+Токены загрузки и служебные методы V3 не переехали: для них остаются пути V2. В вебе вместо них используются `/uploads/token/public/` и `/uploads/token/private/`.
+
+---
+
+### <Icon name="warning" color="var(--sl-color-accent)" /> Что ещё поменялось
+
+- **Поиск** больше не требует `query`: параметр называется `q`, и без него `/v3/apps/` работает как обычный список.
+- **Формат ответа** всегда пагинированный: `count`, `next`, `previous`, `results`. Enumerated-map (`{"1": {...}}`) из V1 не осталось нигде.
+- **Ошибки** приходят как `application/problem+json` со строковым `code`, а не как `{"error": "..."}`.
+- **Ссылки на медиа** абсолютные, включая `icon_url` и `next`/`previous`.
+- **Мониторинг**: если аптайм-чек смотрел на `service/heartbeat/`, переведите его на `/v3/health/`. Ответ короче — только `status`.
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> Порядок обновления
+
+<Aside type="caution" title="Сначала LunaSpire">
+Обновите LunaSpire до версии с поддержкой нового служебного токена, и только потом Django. Если откатываетесь — откатывайте приложение и конфиг прокси вместе.
+</Aside>
+
+1. Проверьте, не осталось ли у клиентов вызовов на `/method/` без версии. Такие запросы теперь дадут `404`.
+2. Замените их по таблице выше и прогоните тесты на своём инстансе.
+3. Переведите аптайм-мониторинг на `/v3/health/`.
+4. Задеплойте LunaSpire, затем Django.

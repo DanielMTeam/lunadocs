@@ -1,0 +1,102 @@
+---
+title: by_app
+description: List of distributions (versions) for a specific app.
+---
+
+import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/en.json';
+
+<style>{`
+    h1#_top {
+        display: none !important;
+    }
+    
+    .sl-markdown-content,
+    .content-panel {
+        border-top: none !important;
+        border-bottom: none !important;
+    }
+    
+    .sl-markdown-content > h1:first-of-type {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .sl-markdown-content {
+        padding-top: 0 !important;
+    }
+    
+    .content-panel {
+        padding-top: 0.0rem !important;
+    }
+`}</style>
+
+# <Badge text="GET" variant="note" size="medium" /> `/method/v2/distribution/by_app/`
+
+App versions / builds for a “Download” tab. The current replacement for V1 `getDistributionsList`.
+
+---
+
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestParamsQuery}
+
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
+| :--- | :--- | :--- | :--- |
+| `app_id` | `integer` | **Yes** | Application ID |
+| `limit` | `integer` | No | Result limit (V2 pagination) |
+| `offset` | `integer` | No | Result offset (V2 pagination) |
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.usageExample}
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/method/v2/distribution/by_app/?app_id=403' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    response = requests.get(
+        'https://api.lunastore.app/method/v2/distribution/by_app/',
+        params={'app_id': 403},
+    )
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+---
+
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
+
+Paginated list of distributions:
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 4760,
+      "app": 403,
+      "version": "1.0",
+      "link": "/get_dist_file/4760/",
+      "url": "",
+      "has_download": true,
+      "published": "2026-08-03T17:48:54.908257Z",
+      "release_description": null
+    }
+  ]
+}
+```
+
+<Aside type="note" title="Downloading">
+If `has_download: true`, the file is at the relative path `link`. The `url` field is an external link (when the build is not on the CDN).
+</Aside>

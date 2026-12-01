@@ -5,6 +5,8 @@ description: Пакетный метод выполнения запросов. 
 
 import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/components';
 
+import shared from '../../../i18n/shared/ru.json';
+
 <style>{`
     h1#_top {
         display: none !important;
@@ -36,15 +38,15 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
 
 ---
 
-### <Icon name="open-book" color="var(--sl-color-accent)" /> Параметры тела запроса (JSON Body)
+### <Icon name="open-book" color="var(--sl-color-accent)" /> {shared.requestBodyParams}
 
-| Параметр | Тип | Обязательно | Описание |
+| {shared.param} | {shared.type} | {shared.required} | {shared.description} |
 | :--- | :--- | :--- | :--- |
 | `code` | `array` | **Да** | Массив объектов с описанием запросов |
 
 #### Структура объекта запроса внутри `code`
 
-| Поле | Тип | Обязательно | Описание |
+| {shared.field} | {shared.type} | {shared.required} | {shared.description} |
 | :--- | :--- | :--- | :--- |
 | `method` | `string` | **Да** | Имя метода, например: `user.retrieve` или `marketplace.search` |
 | `params` | `object` | Нет | Параметры для передачи в метод |
@@ -72,7 +74,7 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
 
 ---
 
-### <Icon name="rocket" color="var(--sl-color-accent)" /> Примеры запросов
+### <Icon name="rocket" color="var(--sl-color-accent)" /> {shared.requestExamples}
 
 Ниже приведены популярные сценарии использования `execute`:
 
@@ -157,7 +159,7 @@ import { Aside, Tabs, TabItem, Badge, Card, Icon } from '@astrojs/starlight/comp
 
 ---
 
-### <Icon name="comment-alt" color="var(--sl-color-accent)" /> Формат ответа
+### <Icon name="comment-alt" color="var(--sl-color-accent)" /> {shared.responseFormat}
 
 Возвращается массив объектов с результатами каждого вызванного метода в том порядке, в котором они были переданы:
 

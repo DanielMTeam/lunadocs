@@ -1,0 +1,57 @@
+---
+title: LunaStore
+description: Documentation for using the LunaStore API and configuring clients
+tableOfContents: false
+hero:
+  title: |
+    LunaStore Documentation
+  tagline: A reimagining of the Windows XP/7-era software catalog with our own extras. A reference site for finding software for old PCs (in other words — a "repository") with full Internet Explorer 6 support.
+  image:
+    file: ../../../assets/logo.svg
+  actions:
+    - text: I want my own LunaStore!
+      link: /en/getting-started/installation/
+      icon: right-arrow
+      variant: primary
+    - text: Using the API
+      link: /en/api/v3/
+      icon: document
+      variant: secondary
+
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<CardGrid>
+    <Card title="Lightweight design" icon="star">
+        The design is built to work on **Internet Explorer 6 and Windows XP**. No animations, no fancy modern CSS. Pure aesthetics and vibes!
+    </Card>
+    <Card title="Modern stack" icon="rocket">
+        The site flies on **Django** (Python) and our **LunaSpire** engine (Go) for the CDN, which (in our opinion) should handle high load pretty well. Hopefully.
+    </Card>
+    <Card title="Reliable infrastructure" icon="setting">
+        The database stack uses **PostgreSQL 18**, **Redis**, and full containerization with **Docker** and **Docker Compose**. Analytics runs on ClickHouse, and search on Meilisearch.
+    </Card>
+    <Card title="Openness" icon="puzzle">
+        Built-in **OpenID (OIDC)** auth support, plus a detailed description of [API methods](/en/api/v3/) for integrations and a step-by-step guide to deploying your own instance (if you don't like the default one, lol)
+    </Card>
+</CardGrid>
+
+<div style="margin-top: 4rem; text-align: center;">
+  <b>Built with soul and love by the DM Team ❤️</b>
+</div>
+
+<style>{`
+  .sl-markdown-content h1:first-child {
+    display: none !important;
+  }
+  
+  .content-panel {
+    border-top: none !important;
+    border-bottom: none !important;
+  }
+
+  .sl-container {
+    max-width: 100% !important;
+  }
+`}</style>

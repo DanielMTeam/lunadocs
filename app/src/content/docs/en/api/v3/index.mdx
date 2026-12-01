@@ -1,0 +1,172 @@
+---
+title: API V3 introduction
+description: Core information for working with the LunaStore V3 API.
+---
+
+import { Aside, Steps, Tabs, TabItem, Badge, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/en.json';
+
+V3 is the current LunaStore API. It lives under `/v3/` and replaces V2: a different error format, batch instead of `execute`, and notifications straight from the bearer token. V2 (`/method/v2/` and `/v2/`) keeps working unchanged, while V1 RPC (`/method/...`) is removed in this release.
+
+### <Icon name="setting" color="var(--sl-color-accent)" /> Overview
+
+- **Data format:** JSON (`application/json`)
+- **Base port (Docker):** `7088`
+- **Encoding:** UTF-8
+- **Pagination:** `LimitOffsetPagination`. Pass `limit` (default `20`, maximum `100`) and `offset`. Every list returns `count`, `next`, `previous`, `results`.
+- **Search:** Meilisearch with a database fallback. The query parameter is `q` and it is optional: `/v3/apps/` without `q` is a plain catalog browse.
+- **Links:** `icon_url`, `banner_url`, `screenshot_urls`, `avatar_url`, plus `next`/`previous`, are absolute URLs. V3 never returns protocol-relative paths such as `//spire.lunastore.app/...`.
+- **Reference:** interactive docs at `/docs/v3/`, OpenAPI schema at `/schema/v3/`.
+
+---
+
+### <Icon name="error" color="var(--sl-color-accent)" /> Error system
+
+V3 errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/problem+json`. There are no numeric V2 codes here: branch on the string `code` instead.
+
+```json
+{
+  "type": "about:blank",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Bad Request",
+  "code": "validation_error"
+}
+```
+
+| `code` | HTTP | When it appears |
+| :--- | :--- | :--- |
+| `validation_error` | `400` | Invalid parameters. Also carries an `errors` array |
+| `invalid_id` | `400` | A batch `pk` was not a positive integer |
+| `unknown_operation` | `400` | The operation is unavailable in batch |
+| `batch_search_limit` | `400` | More than two distinct searches in one batch |
+| `not_authenticated` | `401` | Missing or malformed `Authorization` |
+| `token_not_valid` | `401` | Expired, revoked, or corrupted token |
+| `permission_denied` | `403` | Not allowed to touch this object |
+| `not_found` | `404` | No such object, or it is hidden from this user |
+| `method_not_allowed` | `405` | Unsupported HTTP method |
+| `batch_too_large` | `413` | Batch body over 64 KiB |
+| `throttled` | `429` | Rate limit. Wait for `Retry-After` |
+| `search_unavailable` | `503` | Meilisearch is down and the fallback failed |
+| `notifications_unavailable` | `503` | LunaSpire is temporarily unavailable |
+| `batch_timeout` | `503` | The batch ran out of time |
+
+<Aside type="note" title="Validation errors">
+A `validation_error` carries `errors` — a flat list of field paths so you can highlight the exact input:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Bad Request",
+  "code": "validation_error",
+  "errors": [
+    {"path": "limit", "code": "max_value", "message": "Ensure this value is less than or equal to 100."}
+  ]
+}
+```
+
+If a handler raises `LunaException` with a numeric code, it arrives as a string with a `luna_` prefix: `luna_4000` instead of `4000`.
+</Aside>
+
+---
+
+### <Icon name="shield" color="var(--sl-color-accent)" /> Authentication (JWT)
+
+The scheme matches V2: `access` lives 24 hours, `refresh` lives 7 days, and the pair rotates on refresh. The one difference is server-side sessions, so `revoke` actually kills the tokens it issued.
+
+#### 1. Obtain a token
+Send `POST` to `/v3/auth/token/` with `username` and `password`.
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'POST' \
+      'https://api.lunastore.app/v3/auth/token/' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "username": "your_login",
+        "password": "your_password"
+      }'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    payload = {"username": "your_login", "password": "your_password"}
+    response = requests.post('https://api.lunastore.app/v3/auth/token/', json=payload)
+    print(response.json())  # {"access": "...", "refresh": "..."}
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="note" title="Two-factor authentication (2FA)">
+If the account has 2FA enabled, the first request returns `401` with `code: "luna_4000"`. Repeat it with `"totp_code": "123456"`.
+</Aside>
+
+#### 2. Use the token
+```http
+Authorization: Bearer <your_access_token>
+```
+
+#### 3. Refresh
+Send `POST` to `/v3/auth/token/refresh/` with the current `refresh`. You get **both** tokens back — store the whole pair, the old `refresh` stops working.
+
+```json
+{
+  "refresh": "<your_refresh_token>"
+}
+```
+
+#### 4. Revoke
+`POST /v3/auth/token/revoke/` with `{"refresh": "<your_refresh_token>"}` ends the session: both the `refresh` and the `access` issued with it stop working. The response is `204` with no body.
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> Batch requests
+
+Instead of V2 `execute`, V3 has `/v3/batch/`: the client sends operations by their OpenAPI `operationId` and gets an array with an HTTP status per item.
+
+```json
+{
+  "requests": [
+    {"id": "app", "operation": "v3_apps_retrieve", "params": {"pk": 403}},
+    {"id": "builds", "operation": "v3_apps_distributions_list", "params": {"pk": 403}}
+  ]
+}
+```
+
+Limits, the full operation list, and response details live on the [batch](/en/api/v3/batch/) page.
+
+---
+
+### <Icon name="laptop" color="var(--sl-color-accent)" /> First request
+
+Check that the instance answers — no token, no throttling.
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/v3/health/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    response = requests.get('https://api.lunastore.app/v3/health/')
+    print(response.json())  # {"status": "ok"}
+    ```
+  </TabItem>
+</Tabs>
+
+From there, build the catalog: `/v3/platforms/` → `/v3/apps/` → `/v3/apps/{id}/distributions/` → `download_url`.
+
+<Aside type="tip" title="Coming from V2">
+Field-level changes and what to do with old clients are covered in [migration from V2](/en/api/v2-to-v3/). If you are still on V1, see the [replacement table](/en/api/v1-to-v3/).
+</Aside>

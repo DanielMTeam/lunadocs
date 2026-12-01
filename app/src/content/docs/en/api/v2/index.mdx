@@ -1,0 +1,155 @@
+---
+title: API V2 introduction
+description: Core information for working with the LunaStore V2 API.
+---
+
+import { Aside, Steps, Tabs, TabItem, Badge, Icon } from '@astrojs/starlight/components';
+
+import shared from '../../../../../i18n/shared/en.json';
+
+The LunaStore API follows **RESTful** principles and lets you fully automate interaction with an instance. With the move to V2 API (available at `/method/v2/`) we added JWT tokens, batch requests, and improved pagination.
+
+### <Icon name="setting" color="var(--sl-color-accent)" /> Overview
+
+- **Data format:** JSON (`application/json`)
+- **Base port (Docker):** `7088`
+- **Encoding:** UTF-8
+- **Pagination (V2):** All list endpoints use `LimitOffsetPagination`. Pass `limit` (max items) and `offset` (skip) to control the page.
+- **Search (V2):** Full-text search for apps and users is powered by Meilisearch (`/method/v2/marketplace/search/`, `/method/v2/user/search/`), plus typeahead via `/method/v2/search/suggest/`.
+- **Catalog (V2):** Apps — `/method/v2/marketplace/`, categories — `/method/v2/category/`, distributions — `/method/v2/distribution/`, users — `/method/v2/user/`.
+- **Collections (V2):** Public app collections are available at `/method/v2/collection/` (list, detail, apps inside, collections by user).
+
+---
+
+### <Icon name="error" color="var(--sl-color-accent)" /> Error system
+
+The LunaStore API uses a strict error-code hierarchy. The first digit of the code defines the problem category:
+
+| Range | Error category |
+| :--- | :--- |
+| <Badge text="0xxx" variant="note" /> | General errors |
+| <Badge text="1xxx" variant="danger" /> | User errors |
+| <Badge text="2xxx" variant="caution" /> | Application errors |
+| <Badge text="3xxx" variant="tip" /> | Category errors |
+| <Badge text="4xxx" variant="note" /> | Auth / routing / system errors |
+
+#### Detailed code reference
+
+| Code | Name | Description |
+| :--- | :----- | :--------- |
+| `0` | `EVERYTHING_IS_ALRIGHT` | All good (schweps schwiets — yes, we kept this instead of plain "OK") |
+| `1` | `UNKNOWN_ERROR` | Unknown error. Usually means a backend instance failure (HTTP 500) |
+| `2` | `VALIDATION_ERROR` | Validation error. Can happen if a required field is missing in the request |
+| `3` | `NOT_FOUND` | Object not found (HTTP 404) |
+| `1000` | `USER_NOT_FOUND` | This user does not exist |
+| `1001` | `USER_IS_BLOCKED` | This user is blocked |
+| `2000` | `APPLICATION_NOT_FOUND` | This application does not exist |
+| `2001` | `APPLICATION_IS_UNDER_DMCA` | This application is blocked due to a DMCA strike |
+| `3000` | `CATEGORY_NOT_FOUND` | This category was not found |
+| `4000` | `TWO_FACTOR_REQUIRED` | Two-factor authentication required (pass `totp_code`) |
+| `4001` | `TWO_FACTOR_INVALID` | Invalid two-factor authentication code |
+| `4005` | `METHOD_NOT_FOUND` | Requested method does not exist in a batch request (`execute`) |
+
+---
+
+### <Icon name="shield" color="var(--sl-color-accent)" /> Authentication (JWT)
+
+V2 API uses JWT auth. To call endpoints on behalf of a user you need an `access` token.
+
+#### 1. Obtaining a token
+Send a `POST` request to `/method/v2/auth/token/` with `username` and `password`.
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'POST' \
+      'https://api.lunastore.app/method/v2/auth/token/' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "username": "your_login",
+        "password": "your_password"
+      }'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+
+    payload = {"username": "your_login", "password": "your_password"}
+    response = requests.post('https://api.lunastore.app/method/v2/auth/token/', json=payload)
+    print(response.json()) # {"access": "...", "refresh": "..."}
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="note" title="Two-factor authentication (2FA)">
+If the user has 2FA enabled, the API returns error `4000 (TWO_FACTOR_REQUIRED)`. Retry the request with `"totp_code": "123456"`.
+</Aside>
+
+#### 2. Using the token
+For protected methods pass the `access` token in the `Authorization` header:
+```http
+Authorization: Bearer <your_access_token>
+```
+
+#### 3. Refreshing the token
+`access` tokens expire. When they do, the API returns `401 Unauthorized`. Use the `refresh` token instead of asking for the password again.
+
+Send a `POST` to `/method/v2/auth/token/refresh/`:
+```json
+{
+  "refresh": "<your_refresh_token>"
+}
+```
+You will receive a fresh `access` token.
+
+#### 4. Revoking the token
+To end a session, `POST` to `/method/v2/auth/token/revoke/` with body `{"refresh": "<your_refresh_token>"}` — the refresh token is blacklisted.
+
+---
+
+### <Icon name="rocket" color="var(--sl-color-accent)" /> Batch requests (Execute)
+
+V2 adds a VK-style `execute` method to run several methods in one HTTP request.
+Send a POST to `/method/v2/execute/` with JSON:
+
+```json
+{
+  "code": [
+    {"method": "user.retrieve", "params": {"pk": 1}},
+    {"method": "marketplace.search", "params": {"query": "test", "limit": 2}}
+  ]
+}
+```
+
+---
+
+### <Icon name="laptop" color="var(--sl-color-accent)" /> First request
+
+Try a heartbeat check to confirm the instance responds correctly.
+
+<Tabs>
+  <TabItem label="cURL" icon="terminal">
+    ```bash
+    curl -X 'GET' \
+      'https://api.lunastore.app/method/v2/service/heartbeat/' \
+      -H 'accept: application/json'
+    ```
+  </TabItem>
+  <TabItem label="Python" icon="seti:python">
+    ```python
+    import requests
+    response = requests.get('https://api.lunastore.app/method/v2/service/heartbeat/')
+    print(response.json())
+    ```
+  </TabItem>
+</Tabs>
+
+#### Expected response:
+```json 
+{
+  "status": "ok",
+  "timestamp": "2026-09-11T18:46:51.382208Z",
+  "version": "2.7"
+}
+```
